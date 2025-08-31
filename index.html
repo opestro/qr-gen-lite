@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Bulk</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div class="container" x-data="qrGenerator()">
+        <h1>QR Code Generator</h1>
+        <p class="subtitle">Generate multiple QR codes at once and download as ZIP</p>
+        
+        <div class="form-container">
+            <div class="left-panel">
+                <h3>Settings</h3>
+                
+                <div class="form-group">
+                    <label for="type">QR Code Type:</label>
+                    <select x-model="settings.type" class="form-select">
+                        <option value="text">Text</option>
+                        <option value="link">Link</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" x-show="settings.type === 'link'">
+                    <label for="baseUrl">Base URL:</label>
+                    <input type="url" x-model="settings.baseUrl" placeholder="https://example.com/" class="base-url-input">
+                    <small class="help-text">Each code will be appended to this URL</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="title">Title (appears below QR code):</label>
+                    <input type="text" x-model="settings.title" placeholder="Enter title for QR codes">
+                </div>
+                
+                <div class="form-group">
+                    <label for="width">Image Width (px):</label>
+                    <input type="number" x-model="settings.width" min="100" max="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="height">Image Height (px):</label>
+                    <input type="number" x-model="settings.height" min="100" max="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="qrSize">QR Code Size (px):</label>
+                    <input type="number" x-model="settings.qrSize" min="50" max="500">
+                </div>
+                
+                <h4 style="margin: 20px 0 15px; color: #333; font-size: 1.1em;">Text Settings</h4>
+                
+                <div class="form-group">
+                    <label for="titleSize">Title Font Size (px):</label>
+                    <input type="number" x-model="settings.titleSize" min="8" max="48">
+                </div>
+                
+                <div class="form-group">
+                    <label for="codeSize">Code Text Size (px):</label>
+                    <input type="number" x-model="settings.codeSize" min="8" max="32">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" x-model="settings.titleBold"> Bold Title
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" x-model="settings.codeBold"> Bold Code Text
+                    </label>
+                </div>
+                
+                <h4 style="margin: 20px 0 15px; color: #333; font-size: 1.1em;">Spacing</h4>
+                
+                <div class="form-group">
+                    <label for="topMargin">Top Margin (px):</label>
+                    <input type="number" x-model="settings.topMargin" min="5" max="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="titleSpacing">QR to Title Spacing (px):</label>
+                    <input type="number" x-model="settings.titleSpacing" min="5" max="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="codeSpacing">Title to Code Spacing (px):</label>
+                    <input type="number" x-model="settings.codeSpacing" min="5" max="100">
+                </div>
+                
+                <div class="form-group">
+                    <button @click="generatePreview()" class="preview-btn" :disabled="isGenerating">
+                        Live Preview
+                    </button>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h3>Codes to Generate</h3>
+                <label for="codes" x-text="settings.type === 'link' ? 'Enter URL paths/parameters (one per line):' : 'Enter codes (one per line):'"></label>
+                <textarea x-model="codes" :placeholder="settings.type === 'link' ? 'Enter paths that will be appended to your base URL:\n\npath1\npath2\nproduct/123\nuser/456' : 'Enter your codes here, one per line:\n\nhttps://example.com\nHello World\nContact Info\nProduct Code 123'"></textarea>
+                
+                <button @click="generateQRCodes()" :disabled="isGenerating" class="generate-btn">
+                    <span x-show="isGenerating" class="loading"></span>
+                    <span x-text="isGenerating ? 'Generating...' : 'Generate QR Codes'"></span>
+                </button>
+                
+                <div x-show="status.message" :class="`status ${status.type}`" x-text="status.message"></div>
+            </div>
+        </div>
+        
+        <div x-show="livePreview" class="live-preview-section">
+            <h3>Live Preview</h3>
+            <div class="live-preview-container">
+                <img x-show="livePreview" :src="livePreview" alt="Live Preview" class="live-preview-img">
+            </div>
+        </div>
+        
+        <div x-show="previews.length > 0" class="preview-section">
+            <h3>Preview</h3>
+            <div class="preview-grid">
+                <template x-for="preview in previews" :key="preview.filename">
+                    <div class="qr-preview">
+                        <img :src="preview.src" :alt="`QR Code for: ${preview.code}`">
+                        <p x-text="preview.code"></p>
+                        <p style="font-style: italic; font-size: 11px;" x-text="preview.filename"></p>
+                    </div>
+                </template>
+                <div x-show="totalGenerated > 10" class="qr-preview">
+                    <p style="text-align: center; padding: 40px; color: #666; font-size: 14px;">
+                        ... and <span x-text="totalGenerated - 10"></span> more QR codes<br>
+                        All codes are included in the ZIP file
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightweight QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <!-- JSZip library -->
+    <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

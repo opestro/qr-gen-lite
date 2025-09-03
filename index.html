@@ -26,8 +26,8 @@
                 
                 <div class="form-group" x-show="settings.type === 'link'">
                     <label for="baseUrl">Base URL:</label>
-                    <input type="url" x-model="settings.baseUrl" placeholder="https://example.com/" class="base-url-input">
-                    <small class="help-text">Each code will be appended to this URL</small>
+                    <input type="url" x-model="settings.baseUrl" placeholder="https://example.com" class="base-url-input">
+                    <small class="help-text">Each code will be added as ?qrcode=code to this URL</small>
                 </div>
                 
                 <div class="form-group">
@@ -100,8 +100,8 @@
             
             <div class="right-panel">
                 <h3>Codes to Generate</h3>
-                <label for="codes" x-text="settings.type === 'link' ? 'Enter URL paths/parameters (one per line):' : 'Enter codes (one per line):'"></label>
-                <textarea x-model="codes" :placeholder="settings.type === 'link' ? 'Enter paths that will be appended to your base URL:\n\npath1\npath2\nproduct/123\nuser/456' : 'Enter your codes here, one per line:\n\nhttps://example.com\nHello World\nContact Info\nProduct Code 123'"></textarea>
+                <label for="codes" x-text="settings.type === 'link' ? 'Enter codes for ?qrcode= parameter (one per line):' : 'Enter codes (one per line):'"></label>
+                <textarea x-model="codes" :placeholder="settings.type === 'link' ? 'Enter codes that will be added as ?qrcode= parameter:\n\ncode1\ncode2\nproduct123\nuser456' : 'Enter your codes here, one per line:\n\nhttps://example.com\nHello World\nContact Info\nProduct Code 123'"></textarea>
                 
                 <button @click="generateQRCodes()" :disabled="isGenerating" class="generate-btn">
                     <span x-show="isGenerating" class="loading"></span>

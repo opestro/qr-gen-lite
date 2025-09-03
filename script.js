@@ -207,11 +207,6 @@ function qrGenerator() {
                     this.showStatus('Please enter a base URL for link mode.', 'error');
                     return;
                 }
-                
-                // Ensure base URL ends with / if it doesn't already
-                if (!this.settings.baseUrl.endsWith('/') && !this.settings.baseUrl.endsWith('=') && !this.settings.baseUrl.endsWith('?')) {
-                    this.settings.baseUrl = this.settings.baseUrl + '/';
-                }
             }
 
             this.isGenerating = true;
@@ -231,7 +226,7 @@ function qrGenerator() {
                     // Generate the actual QR code content based on type
                     let qrContent;
                     if (this.settings.type === 'link') {
-                        qrContent = this.settings.baseUrl + code;
+                        qrContent = this.settings.baseUrl + '?qrcode=' + code;
                     } else {
                         qrContent = code;
                     }
@@ -265,7 +260,7 @@ function qrGenerator() {
                     if (i < 10) {
                         this.previews.push({
                             src: completeImageUrl,
-                            code: this.settings.type === 'link' ? `${this.settings.baseUrl}${code}` : code,
+                            code: this.settings.type === 'link' ? `${this.settings.baseUrl}?qrcode=${code}` : code,
                             filename: filename
                         });
                     }
@@ -308,11 +303,7 @@ function qrGenerator() {
                         this.showStatus('Please enter a base URL for preview.', 'error');
                         return;
                     }
-                    let baseUrl = this.settings.baseUrl;
-                    if (!baseUrl.endsWith('/') && !baseUrl.endsWith('=') && !baseUrl.endsWith('?')) {
-                        baseUrl = baseUrl + '/';
-                    }
-                    qrContent = baseUrl + sampleCode;
+                    qrContent = this.settings.baseUrl + '?qrcode=' + sampleCode;
                 } else {
                     qrContent = sampleCode;
                 }
